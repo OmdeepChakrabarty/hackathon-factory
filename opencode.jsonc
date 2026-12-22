@@ -1,0 +1,83 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // OpenCode 2 config. Fields follow the V2 schema: `shell`, `permissions`,
+  // and `mcp.servers` (not the V1 `bash`, `permission`, or top-level MCP names).
+  "shell": "/bin/bash",
+
+  // Extra instruction file loaded alongside AGENTS.md.
+  "instructions": [".opencode/instructions/hackathon-rules.md"],
+
+  // Core MCP servers. Keep this list lean: every connected server costs context.
+  "mcp": {
+    "servers": {
+      // GitHub remote MCP with PAT auth. Set GITHUB_PAT in the environment.
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_PAT}",
+        },
+      },
+
+      // Repomix packs local or remote repos into compressed, AI-friendly snapshots.
+      "repomix": {
+        "type": "local",
+        "command": ["npx", "-y", "repomix", "--mcp"],
+      },
+
+      // Context7 serves up-to-date library and framework documentation.
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+      },
+
+      // The devcontainer runs `codegraph install --target=opencode --yes`, which
+      // writes a global codegraph MCP entry. Disable it in this project so the
+      // active MCP count stays at 3; use the `codegraph` CLI instead.
+      "codegraph": {
+        "type": "local",
+        "command": ["codegraph", "serve", "--mcp"],
+        "disabled": true,
+      },
+
+      // Add optional MCPs here only when needed, and keep them disabled while unused.
+    },
+  },
+
+  // Ordered rules: the LAST matching rule wins.
+  // Start from "ask", allow the hackathon workflow, then hard-deny dangerous actions.
+  "permissions": [
+    { "action": "read", "resource": "*", "effect": "ask" },
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+
+    // Autonomous read/edit scope.
+    { "action": "read", "resource": "app/**", "effect": "allow" },
+    { "action": "read", "resource": "README.md", "effect": "allow" },
+    { "action": "read", "resource": "THIRD_PARTY_NOTICES.md", "effect": "allow" },
+    { "action": "read", "resource": "BUILD_PLAN.md", "effect": "allow" },
+    { "action": "edit", "resource": "app/**", "effect": "allow" },
+    { "action": "edit", "resource": "README.md", "effect": "allow" },
+    { "action": "edit", "resource": "THIRD_PARTY_NOTICES.md", "effect": "allow" },
+    { "action": "edit", "resource": "BUILD_PLAN.md", "effect": "allow" },
+
+    // Autonomous shell allowlist.
+    { "action": "shell", "resource": "gh search *", "effect": "allow" },
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "npm *", "effect": "allow" },
+    { "action": "shell", "resource": "npx *", "effect": "allow" },
+    { "action": "shell", "resource": "codegraph *", "effect": "allow" },
+    { "action": "shell", "resource": "agent-browser *", "effect": "allow" },
+    { "action": "shell", "resource": "vercel *", "effect": "allow" },
+
+    // Explicit denies.
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "**/.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" },
+    { "action": "shell", "resource": "vercel * --token*", "effect": "deny" },
+  ],
+}

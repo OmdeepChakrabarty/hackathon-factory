@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files (never commit secrets)
+.env
+.env.*
+
+# Local tool state
+.vercel/
+.codegraph/
+
+# Temporary files
+/tmp/
+
+# agent-browser QA artifacts (screenshots, traces, HAR, state)
+.agent-browser/
+screenshots/
+traces/
+*.har
+*.trace
+*.trace.json
+agent-browser-*.png
+agent-browser-*.json
+deploy-check.png
+qa-*.png
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store

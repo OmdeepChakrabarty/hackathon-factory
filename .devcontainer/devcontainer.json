@@ -1,0 +1,16 @@
+{
+  "name": "hackathon-factory",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12",
+      "installTools": true
+    }
+  },
+  "remoteUser": "node",
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/node/.opencode/bin"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}
